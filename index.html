@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Von Syren dinner plan</title>
+<meta name="description" content="A family dinner plan website for the week: three numbered dinners with prep times, step-by-step recipes, a tickable grocery list grouped by shop section, and three short weekly facts on seasonal food, supplements and healthy habits. It also lists the whole family recipe collection. Mobile-first, with a deep green header, orange accents and a drawn vegetable illustration. Like a weekly menu board on the fridge door.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Figtree:wght@400;600;700&display=swap">
+<style>
+/*
+VOICE: warm, practical family kitchen; readable on a phone in a shop aisle.
+IDEA: the weekly menu card stuck on the fridge door, with the shopping list beside it.
+PICTURE: a drawn winter vegetable crate (squash, leek, sprouts, a fish) in the green header.
+COLOUR and TYPE: leek green ground, white cards, squash orange accent; Fraunces titles, Figtree text.
+LAYOUT: header band with week and section links, then dinners as big day rows, recipes, shopping list, fun facts, recipe collection.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#f6f7f2,#111a15);--card:light-dark(#ffffff,#1a2620);--ink:light-dark(#18231d,#e9efe9);--soft:light-dark(#56645b,#a7b6ac);
+--green:light-dark(#1e4a36,#163a2a);--green2:light-dark(#2f6b4f,#3f8a66);--orange:#f0912e;--orangeInk:light-dark(#a8540a,#f6ae62);--line:light-dark(#dfe5dc,#2a3a31)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.08;text-wrap:balance;margin:0}
+h2{font-size:clamp(28px,5vw,40px);margin-bottom:6px}
+h3{font-size:20px}
+a{color:var(--orangeInk)}
+.wrap{max-width:1040px;margin:0 auto}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.top{background:var(--green);color:#fff;padding-bottom:0}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:end}
+.hero h1{font-size:clamp(36px,7vw,56px);color:#fff}
+.week{font-size:18px;color:#ffd9ad;font-weight:600;margin:10px 0 4px}
+.lead{color:#e4efe8;max-width:46ch;margin:0 0 20px}
+.art{width:100%;height:auto;display:block;max-height:280px}
+nav.scroll{display:flex;gap:8px;overflow-x:auto;padding:14px 0 18px;scrollbar-width:none}
+nav.scroll a{flex:none;color:#fff;text-decoration:none;border:1.5px solid #ffffff55;border-radius:99px;padding:10px 16px;font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:#ffffff1f;outline:2px solid var(--orange);outline-offset:1px}
+@media(min-width:900px){nav.scroll{position:sticky;top:0}}
+.sub{color:var(--soft);margin:0 0 20px;max-width:62ch}
+.days{display:grid;gap:12px}
+.day{display:grid;grid-template-columns:86px minmax(0,1fr);gap:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;text-decoration:none;color:inherit}
+.day:hover,.day:focus-visible{border-color:var(--orange);outline:none}
+.dn{font-family:Fraunces,Georgia,serif;font-size:32px;line-height:1;color:var(--green2)}
+.dd{font-size:14px;color:var(--soft);margin-top:4px;white-space:nowrap}
+.dish{font-weight:700;font-size:18px;line-height:1.3}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:14px;color:var(--soft)}
+.meta b{color:var(--ink);white-space:nowrap}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:2px 10px;border-radius:99px;background:light-dark(#e6efe9,#23362b);color:var(--green2)}
+.tag.Fish{background:light-dark(#e3eef7,#1c2f3d);color:light-dark(#1f5a85,#8cc3ea)}
+.tag.Chicken{background:light-dark(#fdeedd,#3a2a18);color:var(--orangeInk)}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin-top:18px;padding:0;list-style:none}
+.notes li{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.notes b{display:block}
+.alt{background:light-dark(#edf2ea,#15201a)}
+details.rec{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:12px;overflow:hidden}
+details.rec summary{cursor:pointer;padding:16px 18px;list-style:none;display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:56px}
+details.rec summary::-webkit-details-marker{display:none}
+details.rec summary::after{content:"+";font-size:26px;color:var(--orangeInk);flex:none}
+details.rec[open] summary::after{content:"–"}
+details.rec summary:focus-visible{outline:2px solid var(--orange);outline-offset:-2px}
+.rb{padding:0 18px 18px}
+.rb ol{padding-left:22px;margin:8px 0 0}.rb li{margin-bottom:8px}
+.shop{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.sec h3{font-size:18px;margin-bottom:6px}
+.item{display:flex;gap:12px;align-items:center;min-height:44px;cursor:pointer;border-top:1px solid var(--line)}
+.item:first-of-type{border-top:0}
+.item input{width:22px;height:22px;accent-color:var(--green2);flex:none}
+.item input:checked+span{text-decoration:line-through;color:var(--soft)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+button{font:600 16px Figtree,system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:99px;border:1.5px solid var(--green2);background:var(--green2);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--green2)}
+button:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.msg{font-size:14px;color:var(--soft)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.fact{background:var(--card);border-radius:16px;padding:18px;border:1px solid var(--line);border-left:6px solid var(--orange)}
+.fact h3{font-size:19px;margin-bottom:6px}
+.fact p{margin:0}
+.fact small{display:block;margin-top:8px;color:var(--soft);font-size:13px}
+.coll{background:var(--green);color:#e4efe8}
+.coll h2{color:#fff}.coll a{color:#ffd9ad}
+.fav{display:flex;flex-wrap:wrap;gap:8px;padding:0;list-style:none;margin:14px 0 20px}
+.fav li{background:#ffffff18;border-radius:99px;padding:6px 14px;font-size:15px}
+.btnlink{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:99px;background:var(--orange);color:#1b1205!important;font-weight:700;text-decoration:none}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.chip{background:transparent;border:1.5px solid #ffffff66;color:#fff}
+.chip[aria-pressed=true]{background:#fff;color:var(--green);border-color:#fff}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-bottom:22px}
+.cc{background:#ffffff12;border:1px solid #ffffff26;border-radius:16px;padding:16px}
+.cc h3{font-size:19px;color:#fff;margin-bottom:4px}
+.cc .m{font-size:14px;color:#bcd3c4;margin-bottom:6px}
+.cc p{margin:0 0 6px}
+.cc .tip{font-size:15px}.cc .tip b{color:#ffd9ad}
+footer{padding:22px max(5vw,16px);color:var(--soft);font-size:14px;text-align:center}
+@media(max-width:600px){.hero{grid-template-columns:1fr}.art{max-height:190px}.day{grid-template-columns:64px minmax(0,1fr)}.dn{font-size:26px}}
+@media(prefers-reduced-motion:no-preference){.art .bob{animation:bob 5s ease-in-out infinite;transform-origin:center}@keyframes bob{50%{transform:translateY(-4px)}}}
+</style>
+</head>
+<body>
+<header class="band top">
+ <div class="wrap">
+  <div class="hero">
+   <div>
+    <h1>The Von Syren dinner plan</h1>
+    <p class="week" id="weekLabel">This week</p>
+    <p class="lead" id="lead">Weekday dinners, recipes and the shopping list, in one place.</p>
+   </div>
+   <svg class="art" viewBox="0 0 420 260" role="img" aria-label="Drawing of a crate of winter vegetables with a fish">
+    <defs>
+     <linearGradient id="sq" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb661"/><stop offset="1" stop-color="#d9711c"/></linearGradient>
+     <linearGradient id="lk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f9a5f"/><stop offset=".55" stop-color="#b9dba3"/><stop offset="1" stop-color="#f3f6e6"/></linearGradient>
+     <linearGradient id="fs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9eef2"/><stop offset="1" stop-color="#9fb2bf"/></linearGradient>
+     <radialGradient id="bs" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#b6dc7c"/><stop offset="1" stop-color="#4c8a33"/></radialGradient>
+     <g id="sprout"><circle r="17" fill="url(#bs)"/><path d="M-12 -4 Q0 -14 12 -4" stroke="#3b6d27" stroke-width="2" fill="none"/><path d="M-10 6 Q0 -2 10 6" stroke="#3b6d27" stroke-width="2" fill="none"/></g>
+    </defs>
+    <ellipse cx="210" cy="246" rx="190" ry="12" fill="#00000033"/>
+    <g class="bob">
+     <path d="M262 40 C250 90 250 150 268 200" stroke="url(#lk)" stroke-width="30" stroke-linecap="round" fill="none"/>
+     <path d="M262 44 C230 10 214 6 196 10" stroke="#3f8a4f" stroke-width="14" stroke-linecap="round" fill="none"/>
+     <path d="M264 44 C282 8 300 2 318 4" stroke="#55a565" stroke-width="12" stroke-linecap="round" fill="none"/>
+    </g>
+    <ellipse cx="150" cy="150" rx="70" ry="58" fill="url(#sq)"/>
+    <path d="M150 94 C135 120 135 180 150 206 M150 94 C165 120 165 180 150 206" stroke="#c2600f" stroke-width="3" fill="none" opacity=".6"/>
+    <path d="M150 94 q-4 -16 8 -24" stroke="#6b4a20" stroke-width="7" stroke-linecap="round" fill="none"/>
+    <ellipse cx="128" cy="128" rx="16" ry="10" fill="#fff" opacity=".25"/>
+    <path d="M290 150 C320 122 370 122 392 150 C370 178 320 178 290 150 Z" fill="url(#fs)"/>
+    <path d="M292 150 L268 132 L272 150 L268 168 Z" fill="#9fb2bf"/>
+    <circle cx="372" cy="146" r="4" fill="#1e2b33"/>
+    <path d="M335 138 q8 12 0 24" stroke="#8399a8" stroke-width="2.5" fill="none"/>
+    <rect x="40" y="186" width="340" height="56" rx="8" fill="#a8743f"/>
+    <rect x="40" y="186" width="340" height="10" rx="5" fill="#c99760"/>
+    <rect x="52" y="208" width="316" height="7" rx="3" fill="#8a5c30"/>
+    <use href="#sprout" x="236" y="186"/><use href="#sprout" x="268" y="182"/><use href="#sprout" x="300" y="188"/><use href="#sprout" x="84" y="184"/>
+   </svg>
+  </div>
+  <nav class="scroll" aria-label="Sections">
+   <a href="#dinners">This week</a><a href="#recipes">Recipes</a><a href="#shopping">Shopping list</a><a href="#facts">Fun facts</a><a href="#collection">Recipe collection</a>
+  </nav>
+ </div>
+</header>
+
+<main>
+ <section class="band" id="dinners"><div class="wrap">
+  <h2>Dinners this week</h2>
+  <p class="sub" id="intro"></p>
+  <div class="days" id="days"></div>
+  <ul class="notes" id="notes"></ul>
+ </div></section>
+
+ <section class="band alt" id="recipes"><div class="wrap">
+  <h2>Recipes</h2>
+  <p class="sub">Tap a dinner to open the steps. Amounts feed three hungry, sporty eaters.</p>
+  <div id="recs"></div>
+ </div></section>
+
+ <section class="band" id="shopping"><div class="wrap">
+  <h2>Shopping list</h2>
+  <p class="sub" id="shopIntro">One shop covers every dinner. Ticks are saved on your own phone only.</p>
+  <div class="bar"><button type="button" id="copy">Copy list</button><button type="button" class="ghost" id="clear">Clear ticks</button><span class="msg" id="msg" role="status"></span></div>
+  <div class="shop" id="shop"></div>
+ </div></section>
+
+ <section class="band alt" id="facts"><div class="wrap">
+  <h2>Fun food facts</h2>
+  <p class="sub">Three short ones for the dinner table, new every week.</p>
+  <div class="facts" id="factList"></div>
+ </div></section>
+
+ <section class="band coll" id="collection"><div class="wrap">
+  <h2>Family recipe collection</h2>
+  <p>All 23 dishes the family has cooked more than once, with a gentle tip for each.</p>
+  <div class="tools" role="group" aria-label="Filter and sort">
+   <button type="button" class="chip" data-f="all" aria-pressed="true">All</button>
+   <button type="button" class="chip" data-f="Fish" aria-pressed="false">Fish</button>
+   <button type="button" class="chip" data-f="Chicken" aria-pressed="false">Chicken</button>
+   <button type="button" class="chip" data-f="Vegetarian" aria-pressed="false">Vegetarian</button>
+  </div>
+  <div class="cards" id="cards"></div>
+  <a class="btnlink" id="collLink" href="https://claude.ai/artifact/T68ZCDurCuYGERo5ojiWy6">Full recipes with ingredients (Claude sign-in)</a>
+ </div></section>
+</main>
+<footer id="foot">A new plan appears here every Saturday evening.</footer>
+
+<!-- WEEK DATA: the weekly update replaces only the JSON inside this script tag. -->
+<script type="application/json" id="week">
+{
+ "weekKey": "2026-12-07",
+ "weekLabel": "Week of 8 December 2026",
+ "lead": "Three easy dinners this week: one fish, one chicken and one vegetarian. Cook them on whichever nights suit you.",
+ "intro": "All family favourites, each on the table within about 35 minutes of getting home. Dinners 2 and 3 take 30 minutes or less.",
+ "notes": [
+  {
+   "t": "Quick nights",
+   "d": "Honey-soy chicken (25 min) and the one-tray gnocchi (10 min hands-on) need almost no effort."
+  },
+  {
+   "t": "Big portions",
+   "d": "About 250 g fish or chicken each, chickpeas on the veggie night, and plenty of potatoes, rice or gnocchi."
+  },
+  {
+   "t": "Gentle on the stomach",
+   "d": "Mild, simply cooked versions of every dish. No mushrooms anywhere."
+  }
+ ],
+ "dinners": [
+  {
+   "rid": "pan-fried-cod",
+   "day": "1",
+   "date": "Dinner",
+   "name": "Pan-fried cod with soft onion relish, baby potatoes and green beans",
+   "type": "Fish",
+   "hands": "20 min",
+   "total": "35 min",
+   "about": "Family favourite (Pönnusteiktur þorskur), gentle version.",
+   "steps": [
+    "Boil 1 kg baby potatoes in salted water for 20 min. Steam 400 g green beans over them for the last 6 min.",
+    "Relish: in a small pot, simmer 2 finely chopped red onions, 1 finely diced red pepper, 3 tbsp honey, 1 tbsp lemon juice, 1 tbsp olive oil and a pinch of salt over medium heat for 12 to 15 min, until the onion is very soft.",
+    "Cut 750 g cod into 3 to 6 pieces and pat dry. Brown in 1 tbsp olive oil in a hot non-stick pan for 3 min, turn and cook 4 to 5 min more.",
+    "Spoon the relish over the fish and serve with the potatoes and beans."
+   ]
+  },
+  {
+   "rid": "honey-soy-chicken",
+   "day": "2",
+   "date": "Dinner",
+   "name": "Honey-soy chicken with cashews, rice and stir-fried cabbage",
+   "type": "Chicken",
+   "hands": "20 min",
+   "total": "25 min",
+   "about": "Family favourite from the family cookbook.",
+   "steps": [
+    "Start 350 g quick-cook brown rice (or use 3 ready pouches).",
+    "Mix 3 tbsp low-salt soy sauce and 4 tbsp honey. Cut 750 g chicken breast into bite-size pieces and leave in the mix while you slice half a savoy cabbage and 3 carrots.",
+    "Fry the chicken in 1 tbsp olive oil over medium heat for 4 to 5 min, then on high for 3 to 5 min until any liquid has cooked away. Add 100 g cashews and let everything caramelise for 1 to 2 min.",
+    "In a second pan, stir-fry the cabbage and carrots in 1 tsp oil with 1 tsp grated ginger and a splash of soy for 5 min. Serve with the rice."
+   ]
+  },
+  {
+   "rid": "sheet-pan-gnocchi",
+   "day": "3",
+   "date": "Dinner",
+   "name": "One-tray gnocchi with squash, Brussels sprouts, leeks and chickpeas",
+   "type": "Vegetarian",
+   "hands": "10 min",
+   "total": "30 min",
+   "about": "Family favourite, made with winter vegetables.",
+   "steps": [
+    "Oven to 220 °C (fan 200 °C). On two lined trays toss 800 g cubed butternut squash (buy it pre-cut to save time), 400 g halved Brussels sprouts, 2 sliced leeks and 2 drained cans of chickpeas with 3 tbsp olive oil, 1 tsp dried thyme and salt.",
+    "Roast for 10 min, then add 2 packs (2 x 500 g) of fresh gnocchi straight from the pack, toss, and roast 15 to 18 min more until golden.",
+    "Serve with grated Parmesan and a spoon of Greek yogurt."
+   ]
+  }
+ ],
+ "groceries": [
+  {
+   "section": "Fruit and vegetables",
+   "items": [
+    "Baby potatoes, 1 kg",
+    "Green beans, 400 g",
+    "Butternut squash, 800 g pre-cut (or 1 medium)",
+    "Brussels sprouts, 400 g",
+    "Leeks, 2",
+    "Savoy cabbage, 1 small",
+    "Carrots, 3",
+    "Red pepper, 1",
+    "Red onions, 2",
+    "Fresh ginger, 1 small piece",
+    "Lemon, 1"
+   ]
+  },
+  {
+   "section": "Fish and meat",
+   "items": [
+    "Cod fillet, 750 g",
+    "Chicken breast, 750 g"
+   ]
+  },
+  {
+   "section": "Chilled",
+   "items": [
+    "Fresh gnocchi, 2 packs (500 g each)",
+    "Greek yogurt (low fat), 500 g",
+    "Parmesan, 40 g piece"
+   ]
+  },
+  {
+   "section": "Grains, cans and dry goods",
+   "items": [
+    "Quick-cook brown rice, 350 g (or 3 ready pouches)",
+    "Chickpeas, 2 cans (400 g each)",
+    "Cashews, 100 g"
+   ]
+  },
+  {
+   "section": "Check the pantry",
+   "items": [
+    "Olive oil",
+    "Honey",
+    "Low-salt soy sauce",
+    "Dried thyme",
+    "Salt and black pepper"
+   ]
+  }
+ ],
+ "facts": [
+  {
+   "t": "Sprouts like the frost",
+   "d": "Brussels sprouts picked after a cold snap taste sweeter: the plant turns some of its starch into sugar to protect itself from freezing. December is peak season around Luxembourg.",
+   "tag": "In season"
+  },
+  {
+   "t": "Vitamin D in the dark months",
+   "d": "From about October to March the sun in Luxembourg is too low for skin to make much vitamin D, and food alone rarely covers it. Many health services in northern Europe suggest a daily vitamin D supplement in winter; a pharmacist can advise on the right dose.",
+   "tag": "Supplements"
+  },
+  {
+   "t": "Sleep is part of training",
+   "d": "Muscles repair and grow mostly while you sleep. Teenagers need about 8 to 10 hours a night and adults 7 to 9, so an early, regular bedtime helps sporty bodies as much as good food.",
+   "tag": "Healthy habits"
+  }
+ ],
+ "collectionUrl": "https://claude.ai/artifact/T68ZCDurCuYGERo5ojiWy6",
+ "updated": "Updated Tuesday 8 December 2026"
+}
+</script>
+<!-- RECIPE COLLECTION: rid values are permanent ids for ratings; never rename them. -->
+<script type="application/json" id="recipe-data">
+[
+ {"rid":"pan-fried-cod","name":"Pan-fried cod with red onion relish (Pönnusteiktur þorskur)","type":"Fish","season":"All year","times":10,"about":"The house favourite from the family cookbook: cod browned in olive oil with a sweet honey, red onion and pepper relish.","tip":"No chili, only 1 tbsp lemon, cook the onions until soft and skip the tomato sauce."},
+ {"rid":"med-baked-cod","name":"Mediterranean baked cod","type":"Fish","season":"All year","times":6,"about":"Cod baked in olive oil, lemon and garlic with a light spice coating.","tip":"Use half the lemon and bake the garlic in the sauce. Serve with couscous or bulgur.","url":"https://www.themediterraneandish.com/baked-cod-recipe-lemon-garlic/"},
+ {"rid":"thai-coconut-cod","name":"Thai coconut cod","type":"Fish","season":"Autumn and winter","about":"Cod simmered in a coconut curry sauce, served with rice.","tip":"Use a mild yellow curry paste or just ginger, no lime, and add spinach at the end.","url":"https://dishingouthealth.com/thai-coconut-cod/"},
+ {"rid":"coconut-curry-cod","name":"Coconut curry baked cod","type":"Fish","season":"Winter","about":"Oven-baked cod in a coconut curry sauce.","tip":"Halve the curry powder and leave out any chili and lime.","url":"https://www.eatwell101.com/coconut-curry-baked-cod-fish-recipe"},
+ {"rid":"honey-soy-chicken","name":"Honey-soy chicken with cashews","type":"Chicken","season":"All year","times":3,"about":"Bite-size chicken caramelised in honey and soy with cashews. The cookbook says kids love it.","tip":"Fine as written. Serve with brown rice or pearl barley and greens."},
+ {"rid":"bean-salad","name":"Lemon-honey dense bean salad","type":"Chicken","season":"Spring to autumn","times":7,"about":"A filling Mediterranean bean salad, made with or without chicken.","tip":"Halve the lemon, add a little extra honey and olive oil, and leave out raw onion and garlic.","url":"https://nutritionbykylie.substack.com/p/lemon-honey-mediterranean-dense-bean"},
+ {"rid":"chicken-satay","name":"Thai chicken satay with peanut sauce","type":"Chicken","season":"Summer and autumn","times":3,"about":"Marinated chicken skewers with peanut sauce.","tip":"No chili in the marinade or sauce, skip the lime, a small spoonful of sauce each.","url":"https://www.recipetineats.com/thai-chicken-satay-peanut-sauce/"},
+ {"rid":"coconut-lime-chicken","name":"Thai coconut-lime chicken","type":"Chicken","season":"Late summer","about":"Chicken in a coconut and lime sauce.","tip":"Use a mild curry paste and a little lime zest instead of juice.","url":"https://getinspiredeveryday.com/food/thai-coconut-lime-chicken/"},
+ {"rid":"greek-salad","name":"Greek salad (Grískt salat)","type":"Vegetarian","season":"Summer","times":9,"about":"Cucumber, tomato, peppers, olives and feta. For a main meal, add bulgur or quinoa and chickpeas.","tip":"No raw onion, lots of cucumber and pepper, olive oil instead of vinegar."},
+ {"rid":"summer-quinoa","name":"Summer quinoa salad with roasted peppers","type":"Vegetarian","season":"Summer","times":4,"about":"Quinoa with roasted peppers, cucumber, toasted pine nuts and fresh herbs, from the family cookbook.","tip":"Cook the quinoa in water instead of orange juice, leave out the tomato and use half the vinegar."},
+ {"rid":"harissa-quinoa","name":"Quinoa with roasted summer vegetables","type":"Vegetarian","season":"Summer","about":"Roasted courgette and peppers with quinoa, parsley, feta and olives.","tip":"Use pesto or smoked paprika in olive oil instead of harissa, and leave out the tomatoes."},
+ {"rid":"poke-bowl","name":"Vegan poke bowl","type":"Vegetarian","season":"All year","times":4,"about":"Rice with marinated tofu, edamame, avocado and crunchy vegetables.","tip":"Keep the dressing mild: soy, sesame and a little honey, no sriracha.","url":"https://gatheringdreams.com/vegan-poke-bowl/"},
+ {"rid":"caesar-salad","name":"Caesar salad","type":"Vegetarian","season":"Spring and summer","times":3,"about":"The classic, and the chicken night when you add grilled chicken.","tip":"A yoghurt dressing with less garlic and lemon.","url":"https://natashaskitchen.com/caesar-salad-recipe/"},
+ {"rid":"tomato-mozzarella","name":"Tomato and mozzarella salad","type":"Vegetarian","season":"Summer","times":2,"about":"Ripe tomatoes, mozzarella and basil, with crusty bread and a bean salad for a full meal.","tip":"Keep for days when tomatoes sit well."},
+ {"rid":"lentil-soup","name":"The best lentil soup","type":"Vegetarian","season":"Autumn and winter","times":6,"about":"Lentils with carrots, celery, tomatoes and warm spices.","tip":"Halve the tomatoes, skip the lemon and add a spoon of yoghurt.","url":"https://www.loveandlemons.com/best-lentil-soup/"},
+ {"rid":"squash-soup","name":"Butternut squash soup","type":"Vegetarian","season":"Autumn","times":3,"about":"Roasted squash blended with onion, sage and stock. Bread and toasted seeds on the side.","tip":"Fine as written.","url":"https://www.loveandlemons.com/butternut-squash-soup/"},
+ {"rid":"pumpkin-soup","name":"Pumpkin soup","type":"Vegetarian","season":"Autumn","times":3,"about":"Roasted pumpkin soup, a fixture every October and November.","tip":"Fine as written.","url":"https://www.loveandlemons.com/pumpkin-soup-recipe/"},
+ {"rid":"pepper-sweet-potato-soup","name":"Roasted pepper and sweet potato soup","type":"Vegetarian","season":"Autumn and winter","about":"Roasted sweet potato and peppers blended with stock and coconut milk, from the family cookbook.","tip":"No chili or lemon, and stir in white beans for protein."},
+ {"rid":"red-curry-lentils","name":"Red curry lentils with sweet potato and spinach","type":"Vegetarian","season":"Autumn and winter","times":3,"about":"Lentils, sweet potato and spinach in a coconut curry.","tip":"Half the curry paste, or a mild korma paste, with plenty of rice.","url":"https://niinaskitchen.com/recipes/red-curry-lentils-with-sweet-potatoes-and-spinach-from-nytcoking"},
+ {"rid":"chili-sin-carne","name":"Chili sin carne","type":"Vegetarian","season":"Autumn and winter","about":"Bean, pepper and carrot chili from the family cookbook.","tip":"No fresh chili, half the tomatoes plus a cup of stock, and skip the lime."},
+ {"rid":"pesto-pasta","name":"Pesto pasta","type":"Vegetarian","season":"All year","times":4,"about":"Pasta with basil pesto and Parmesan. Add white beans, peas or courgette for more vegetables.","tip":"A pesto with less garlic and a lighter hand with the oil."},
+ {"rid":"sheet-pan-gnocchi","name":"Sheet-pan gnocchi with roasted vegetables","type":"Vegetarian","season":"Autumn","times":3,"about":"Gnocchi roasted on one tray with seasonal vegetables and a can of chickpeas.","tip":"Fine as written.","url":"https://www.themediterraneandish.com/sheet-pan-gnocchi-with-roasted-vegetables/"},
+ {"rid":"tofu-stir-fry","name":"Tofu stir-fry","type":"Vegetarian","season":"All year","times":2,"about":"Tofu with seasonal vegetables, soy and ginger, with rice or noodles.","tip":"Keep it free of chili."}
+]
+</script>
+<script>
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let W={};
+try{W=JSON.parse(document.getElementById('week').textContent)}catch(e){W={}}
+const $=id=>document.getElementById(id);
+const slug=(d,i)=>'dinner-'+(i+1);
+if(W.weekLabel)$('weekLabel').textContent=W.weekLabel;
+if(W.lead)$('lead').textContent=W.lead;
+$('intro').textContent=W.intro||'';
+const D=W.dinners||[];
+$('days').innerHTML=D.length?D.map((d,i)=>`<a class="day" href="#${slug(d,i)}" data-open="${slug(d,i)}"><div><div class="dn">${esc(d.day)}</div><div class="dd">${esc(d.date)}</div></div><div><div class="dish">${esc(d.name)}</div><div class="meta"><span class="tag ${esc(d.type).split(' ')[0]}">${esc(d.type)}</span><span>Hands-on <b>${esc(d.hands)}</b></span><span>Total <b>${esc(d.total)}</b></span></div></div></a>`).join(''):'<p>The new plan is on its way.</p>';
+$('notes').innerHTML=(W.notes||[]).map(n=>`<li><b>${esc(n.t)}</b>${esc(n.d)}</li>`).join('');
+$('recs').innerHTML=D.map((d,i)=>`<details class="rec" id="${slug(d,i)}"><summary><span><h3>Dinner ${esc(d.day)} · ${esc(d.name)}</h3><span class="meta"><span class="tag ${esc(d.type).split(' ')[0]}">${esc(d.type)}</span><span>Hands-on <b>${esc(d.hands)}</b></span><span>Total <b>${esc(d.total)}</b></span></span></span></summary><div class="rb">${d.about?`<p>${esc(d.about)}</p>`:''}<ol>${(d.steps||[]).map(s=>`<li>${esc(s)}</li>`).join('')}</ol></div></details>`).join('');
+const KEY='vsdp-ticks-'+(W.weekKey||'week');
+let ticks={};try{ticks=JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(ticks))}catch(e){}};
+const G=W.groceries||[];
+$('shop').innerHTML=G.map((g,gi)=>`<div class="sec"><h3>${esc(g.section)}</h3>${(g.items||[]).map((it,ii)=>{const k=gi+'-'+ii;return `<label class="item"><input type="checkbox" data-k="${k}" ${ticks[k]?'checked':''}><span>${esc(it)}</span></label>`}).join('')}</div>`).join('');
+$('shop').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;if(e.target.checked)ticks[k]=1;else delete ticks[k];save()});
+const flash=t=>{$('msg').textContent=t;setTimeout(()=>{$('msg').textContent=''},2500)};
+$('clear').addEventListener('click',()=>{ticks={};save();document.querySelectorAll('#shop input').forEach(c=>c.checked=false);flash('Ticks cleared')});
+$('copy').addEventListener('click',async()=>{const txt=(W.weekLabel||'Shopping list')+'\n'+G.map((g,gi)=>'\n'+g.section+'\n'+(g.items||[]).filter((_,ii)=>!ticks[gi+'-'+ii]).map(i=>'- '+i).join('\n')).join('\n');try{await navigator.clipboard.writeText(txt);flash('Copied (ticked items left out)')}catch(e){flash('Copy did not work here. Long-press to select instead.')}});
+$('factList').innerHTML=(W.facts||[]).map(f=>`<article class="fact"><h3>${esc(f.t)}</h3><p>${esc(f.d)}</p>${f.tag?`<small>${esc(f.tag)}</small>`:''}</article>`).join('');
+let C=[];try{C=JSON.parse($("recipe-data").textContent)}catch(e){C=[]}
+let filt='all';
+const drawCards=()=>{const L=C.filter(c=>filt==='all'||c.type===filt);
+$('cards').innerHTML=L.map(c=>`<article class="cc"><h3>${esc(c.name)}</h3><div class="m">${esc(c.type)} · ${esc(c.season)}${c.times?` · cooked ${esc(c.times)} times`:''}</div><p>${esc(c.about)}</p><p class="tip"><b>Gentle tip:</b> ${esc(c.tip)}</p>${c.url&&/^https:\/\//.test(c.url)?`<a href="${esc(c.url)}">Original recipe</a>`:''}</article>`).join('')};
+document.querySelectorAll('.chip[data-f]').forEach(b=>b.addEventListener('click',()=>{filt=b.dataset.f;document.querySelectorAll('.chip[data-f]').forEach(x=>x.setAttribute('aria-pressed',x===b?'true':'false'));drawCards()}));
+drawCards();
+if(W.collectionUrl&&/^https:\/\//.test(W.collectionUrl))$('collLink').href=W.collectionUrl;
+if(W.updated)$('foot').textContent=W.updated+'. A new plan appears here every Saturday evening.';
+const openFromHash=()=>{const h=location.hash.slice(1);if(/^dinner-\d+$/.test(h)){const el=$(h);if(el){el.open=true;el.scrollIntoView({block:'start'})}}};
+document.querySelectorAll('[data-open]').forEach(a=>a.addEventListener('click',()=>{const el=$(a.dataset.open);if(el)el.open=true}));
+window.addEventListener('hashchange',openFromHash);openFromHash();
+}
+</script>
+</body>
+</html>
